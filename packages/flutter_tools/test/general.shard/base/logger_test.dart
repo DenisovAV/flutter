@@ -313,6 +313,23 @@ void main() {
       expect(mockLogger.errorText, endsWith('$lastLine\n\n'));
     });
 
+    testWithoutContext('a non-fatal warning does not count as warning output', () async {
+      final bufferLogger = BufferLogger.test(outputPreferences: OutputPreferences.test());
+      final verboseLogger = VerboseLogger(
+        bufferLogger,
+        stopwatchFactory: FakeStopwatchFactory(stopwatch: fakeStopWatch),
+      );
+
+      verboseLogger.printWarning('Not fatal', fatal: false);
+
+      expect(bufferLogger.warningText, contains('Not fatal'));
+      expect(verboseLogger.hadWarningOutput, isFalse);
+
+      verboseLogger.printWarning('Fatal');
+
+      expect(verboseLogger.hadWarningOutput, isTrue);
+    });
+
     testWithoutContext('ANSI colored errors', () async {
       final mockLogger = BufferLogger(
         terminal: AnsiTerminal(
